@@ -1,0 +1,496 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Panel — Cabeza superficial (Módulo 2)</title>
+  <style>
+    :root{
+      --bg:#0b0f17; --panel:#111827; --panel2:#0f172a; --text:#e5e7eb;
+      --muted:#9ca3af; --brand:#60a5fa; --ok:#34d399; --warn:#fbbf24; --bad:#fb7185;
+      --border: rgba(255,255,255,.10);
+      --shadow: 0 10px 30px rgba(0,0,0,.35);
+      --radius: 14px;
+      font-synthesis-weight:none;
+    }
+    *{box-sizing:border-box}
+    body{
+      margin:0; font-family: system-ui, -apple-system, Segoe UI, Roboto, Ubuntu, Cantarell, "Helvetica Neue", Arial;
+      background: radial-gradient(1200px 700px at 20% 0%, rgba(96,165,250,.25), transparent 60%),
+                  radial-gradient(900px 600px at 80% 10%, rgba(52,211,153,.18), transparent 55%),
+                  var(--bg);
+      color:var(--text);
+    }
+    header{
+      position: sticky; top:0; z-index:10;
+      backdrop-filter: blur(10px);
+      background: rgba(11,15,23,.6);
+      border-bottom:1px solid var(--border);
+    }
+    .wrap{max-width:1100px; margin:0 auto; padding:18px 18px;}
+    .top{
+      display:flex; gap:14px; align-items:flex-start; justify-content:space-between; flex-wrap:wrap;
+    }
+    h1{font-size:18px; margin:0 0 6px 0; letter-spacing:.2px;}
+    .subtitle{color:var(--muted); font-size:13px; margin:0}
+    .badge{
+      display:inline-flex; gap:8px; align-items:center;
+      padding:8px 10px; border:1px solid var(--border); border-radius:999px;
+      background: rgba(17,24,39,.7);
+      box-shadow: var(--shadow);
+      font-size:12px; color:var(--muted);
+    }
+    .grid{
+      display:grid; gap:14px;
+      grid-template-columns: 1.3fr .7fr;
+      padding:18px 18px 28px;
+    }
+    @media (max-width: 980px){ .grid{grid-template-columns:1fr;} }
+    .card{
+      border:1px solid var(--border);
+      background: linear-gradient(180deg, rgba(17,24,39,.85), rgba(15,23,42,.75));
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      overflow:hidden;
+    }
+    .card h2{
+      margin:0; font-size:14px; letter-spacing:.2px;
+    }
+    .card .hd{
+      padding:14px 14px 10px;
+      display:flex; align-items:center; justify-content:space-between; gap:10px;
+      border-bottom:1px solid var(--border);
+    }
+    .card .bd{padding:14px;}
+    .kpis{display:grid; grid-template-columns: repeat(3, 1fr); gap:10px;}
+    @media (max-width: 520px){ .kpis{grid-template-columns:1fr;} }
+    .kpi{
+      padding:12px; border:1px solid var(--border); border-radius:12px;
+      background: rgba(15,23,42,.5);
+    }
+    .kpi .n{font-size:20px; font-weight:700; margin:2px 0 4px;}
+    .kpi .l{font-size:12px; color:var(--muted)}
+    .pill{
+      font-size:11px; padding:4px 8px; border-radius:999px;
+      border:1px solid var(--border); color:var(--muted);
+      background: rgba(17,24,39,.55);
+      white-space:nowrap;
+    }
+    .toolbar{display:flex; gap:10px; flex-wrap:wrap; align-items:center;}
+    input[type="search"]{
+      width:min(420px, 100%);
+      padding:10px 12px;
+      border-radius:12px;
+      border:1px solid var(--border);
+      background: rgba(2,6,23,.35);
+      color:var(--text);
+      outline:none;
+    }
+    button{
+      padding:10px 12px;
+      border-radius:12px;
+      border:1px solid var(--border);
+      background: rgba(17,24,39,.55);
+      color:var(--text);
+      cursor:pointer;
+    }
+    button:hover{border-color: rgba(96,165,250,.45)}
+    .list{display:grid; gap:10px;}
+    details{
+      border:1px solid var(--border);
+      border-radius:12px;
+      background: rgba(2,6,23,.25);
+      overflow:hidden;
+    }
+    summary{
+      padding:12px 12px;
+      cursor:pointer;
+      display:flex; align-items:center; justify-content:space-between; gap:10px;
+      list-style:none;
+    }
+    summary::-webkit-details-marker{display:none}
+    .regionTitle{display:flex; gap:10px; align-items:center;}
+    .dot{width:10px; height:10px; border-radius:50%;}
+    .content{padding:0 12px 12px; color:var(--muted); font-size:13px; line-height:1.45;}
+    .content ul{margin:10px 0 0 18px; padding:0;}
+    .row{
+      display:flex; justify-content:space-between; gap:12px; align-items:center;
+      padding:10px 0; border-top:1px dashed rgba(255,255,255,.12);
+    }
+    .row:first-child{border-top:none; padding-top:0;}
+    .small{font-size:12px; color:var(--muted)}
+    .checklist{display:grid; gap:10px;}
+    .task{
+      display:flex; gap:10px; align-items:flex-start;
+      padding:10px 10px; border:1px solid var(--border); border-radius:12px;
+      background: rgba(2,6,23,.25);
+    }
+    .task input{margin-top:3px}
+    .task .t{font-size:13px}
+    .task .m{font-size:12px; color:var(--muted); margin-top:2px}
+    .progress{
+      height:10px; border-radius:999px;
+      border:1px solid var(--border);
+      background: rgba(2,6,23,.35);
+      overflow:hidden;
+    }
+    .bar{height:100%; width:0%; background: linear-gradient(90deg, var(--brand), var(--ok));}
+    .footerNote{color:var(--muted); font-size:12px; padding:0 2px;}
+    a{color: var(--brand);}
+    .mono{font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace;}
+  </style>
+</head>
+<body>
+<header>
+  <div class="wrap top">
+    <div>
+      <h1>Panel de estudio — Cabeza superficial (Módulo 2)</h1>
+      <p class="subtitle">Estructuras vasculares y nerviosas + regiones: pterigomaxilar, mastoidea, maseterina, parotídea y temporal.</p>
+    </div>
+    <div class="badge">
+      <span>Semana</span>
+      <strong class="mono" id="weekRange">2026-08-04 → 2026-08-11</strong>
+    </div>
+  </div>
+</header>
+
+<main class="wrap grid">
+  <!-- Left column -->
+  <section class="card">
+    <div class="hd">
+      <h2>Resumen rápido</h2>
+      <span class="pill" id="statusPill">Listo para repasar</span>
+    </div>
+    <div class="bd">
+      <div class="kpis">
+        <div class="kpi">
+          <div class="n" id="kpiRegions">6</div>
+          <div class="l">Regiones / temas</div>
+        </div>
+        <div class="kpi">
+          <div class="n" id="kpiDone">0%</div>
+          <div class="l">Progreso checklist</div>
+        </div>
+        <div class="kpi">
+          <div class="n" id="kpiFocus">—</div>
+          <div class="l">Foco sugerido</div>
+        </div>
+      </div>
+
+      <div style="height:12px"></div>
+
+      <div class="toolbar">
+        <input id="search" type="search" placeholder="Buscar (ej. parotid, temporal, nervio, arteria)..." />
+        <button id="btnReset">Reiniciar progreso</button>
+        <button id="btnRandom">Elegir región al azar</button>
+      </div>
+
+      <div style="height:12px"></div>
+
+      <div class="list" id="regions"></div>
+
+      <div style="height:12px"></div>
+      <p class="footerNote">
+        Nota: este panel se basa en tu apunte actual, que es breve. Puedes editar el arreglo <span class="mono">DATA</span> (abajo en el HTML) para añadir vasos, nervios y detalles clínicos.
+      </p>
+    </div>
+  </section>
+
+  <!-- Right column -->
+  <aside class="card">
+    <div class="hd">
+      <h2>Checklist de repaso</h2>
+      <span class="pill" id="countPill">0/0</span>
+    </div>
+    <div class="bd">
+      <div class="row">
+        <div class="small">Progreso</div>
+        <div class="small"><span id="progressLabel">0%</span></div>
+      </div>
+      <div class="progress" aria-label="Progreso">
+        <div class="bar" id="bar"></div>
+      </div>
+
+      <div style="height:12px"></div>
+
+      <div class="checklist" id="tasks"></div>
+
+      <div style="height:14px"></div>
+
+      <div class="row">
+        <div>
+          <div class="small">Sugerencia de estudio</div>
+          <div class="small" id="studyTip">Marca lo que ya dominas y vuelve a lo que quede en pendiente.</div>
+        </div>
+      </div>
+    </div>
+  </aside>
+</main>
+
+<script>
+  // ---- Editable dataset (puedes ampliar) ----
+  const DATA = {
+    weekRange: "2026-08-04 → 2026-08-11",
+    topics: [
+      {
+        key: "vasc_nerv",
+        title: "Vascular y nervioso (general)",
+        color: "#60a5fa",
+        bullets: [
+          "Identificar arterias/venas superficiales principales en la cara y cuero cabelludo.",
+          "Ubicar trayectos generales de nervios sensitivos y motores superficiales.",
+          "Relacionar estructuras con referencias palpables (bordes óseos, músculos superficiales)."
+        ],
+        tasks: [
+          { id: "t_v1", text: "Dibujar un esquema simple de vasos superficiales", note: "Sin detalles finos, solo rutas principales." },
+          { id: "t_v2", text: "Separar nervios sensitivos vs motores", note: "Anota 2–3 ejemplos por grupo." }
+        ]
+      },
+      {
+        key: "pterygomax",
+        title: "Región pterigomaxilar",
+        color: "#34d399",
+        bullets: [
+          "Repasar ubicación y relaciones generales con la cara profunda.",
+          "Recordar que es zona de paso de estructuras neurovasculares (según tu curso)."
+        ],
+        tasks: [
+          { id: "t_p1", text: "Ubicar la región en un cráneo/imagen", note: "¿Qué estructuras vecinas la delimitan?" }
+        ]
+      },
+      {
+        key: "mastoid",
+        title: "Región mastoidea",
+        color: "#fbbf24",
+        bullets: [
+          "Localizar apófisis mastoides (referencia ósea).",
+          "Relacionar con zona retroauricular."
+        ],
+        tasks: [
+          { id: "t_m1", text: "Palpar referencia mastoidea (si aplica)", note: "Asocia con anatomía de superficie." }
+        ]
+      },
+      {
+        key: "masseteric",
+        title: "Región maseterina",
+        color: "#a78bfa",
+        bullets: [
+          "Identificar masetero y su relación con la rama mandibular.",
+          "Relacionar con trayectos vasculares/nerviosos cercanos (según tu temario)."
+        ],
+        tasks: [
+          { id: "t_ma1", text: "Marcar masetero en un dibujo", note: "Origen/inserción a nivel muy general." }
+        ]
+      },
+      {
+        key: "parotid",
+        title: "Región parotídea",
+        color: "#fb7185",
+        bullets: [
+          "Ubicar glándula parótida y región preauricular.",
+          "Recordar que es una región con estructuras importantes en tránsito (según tu curso)."
+        ],
+        tasks: [
+          { id: "t_pa1", text: "Hacer lista: 3 estructuras relevantes de la región", note: "Aunque sea a nivel general." }
+        ]
+      },
+      {
+        key: "temporal",
+        title: "Región temporal",
+        color: "#22c55e",
+        bullets: [
+          "Ubicar región temporal y relaciones con arco cigomático.",
+          "Relacionar con estructuras superficiales del cuero cabelludo."
+        ],
+        tasks: [
+          { id: "t_te1", text: "Señalar límites de la región temporal", note: "Con 2–3 referencias anatómicas." }
+        ]
+      }
+    ]
+  };
+
+  // ---- State ----
+  const LS_KEY = "panel_cabeza_superficial_v1";
+  const state = loadState();
+
+  // ---- Elements ----
+  const elRegions = document.getElementById("regions");
+  const elTasks = document.getElementById("tasks");
+  const elSearch = document.getElementById("search");
+  const elBar = document.getElementById("bar");
+  const elProgressLabel = document.getElementById("progressLabel");
+  const elCountPill = document.getElementById("countPill");
+  const elKpiDone = document.getElementById("kpiDone");
+  const elKpiRegions = document.getElementById("kpiRegions");
+  const elKpiFocus = document.getElementById("kpiFocus");
+  const elWeekRange = document.getElementById("weekRange");
+  const elStatusPill = document.getElementById("statusPill");
+  const elStudyTip = document.getElementById("studyTip");
+
+  document.getElementById("btnReset").addEventListener("click", () => {
+    if(confirm("¿Reiniciar progreso del checklist?")) {
+      state.done = {};
+      persist();
+      render();
+    }
+  });
+
+  document.getElementById("btnRandom").addEventListener("click", () => {
+    const t = filteredTopics();
+    const pick = t[Math.floor(Math.random()*t.length)];
+    if (!pick) return;
+    elKpiFocus.textContent = pick.title;
+    elStudyTip.textContent = "Foco al azar: " + pick.title + ". Repasa 5–10 min y marca un ítem del checklist.";
+    // open the details for that region if exists
+    const det = document.querySelector(`details[data-key="${pick.key}"]`);
+    if(det){ det.open = true; det.scrollIntoView({behavior:"smooth", block:"start"}); }
+  });
+
+  elSearch.addEventListener("input", () => render());
+
+  // ---- Helpers ----
+  function loadState(){
+    try{
+      const raw = localStorage.getItem(LS_KEY);
+      return raw ? JSON.parse(raw) : { done: {} };
+    }catch(e){
+      return { done: {} };
+    }
+  }
+  function persist(){ localStorage.setItem(LS_KEY, JSON.stringify(state)); }
+
+  function allTasks(){
+    return DATA.topics.flatMap(t => t.tasks.map(x => ({...x, topicKey: t.key, topicTitle: t.title})));
+  }
+  function filteredTopics(){
+    const q = (elSearch.value || "").trim().toLowerCase();
+    if(!q) return DATA.topics;
+
+    return DATA.topics.filter(t => {
+      const inTitle = t.title.toLowerCase().includes(q);
+      const inBullets = (t.bullets || []).some(b => b.toLowerCase().includes(q));
+      const inTasks = (t.tasks || []).some(tsk => (tsk.text + " " + (tsk.note||"")).toLowerCase().includes(q));
+      return inTitle || inBullets || inTasks;
+    });
+  }
+
+  function computeProgress(){
+    const tasks = allTasks();
+    const total = tasks.length;
+    const doneCount = tasks.filter(t => !!state.done[t.id]).length;
+    const pct = total ? Math.round((doneCount/total)*100) : 0;
+    return { total, doneCount, pct };
+  }
+
+  // ---- Render ----
+  function render(){
+    elWeekRange.textContent = DATA.weekRange;
+    elKpiRegions.textContent = String(DATA.topics.length);
+
+    // Regions
+    const topics = filteredTopics();
+    elRegions.innerHTML = "";
+    topics.forEach(t => {
+      const det = document.createElement("details");
+      det.dataset.key = t.key;
+
+      const sum = document.createElement("summary");
+      const left = document.createElement("div");
+      left.className = "regionTitle";
+
+      const dot = document.createElement("span");
+      dot.className = "dot";
+      dot.style.background = t.color;
+
+      const title = document.createElement("strong");
+      title.textContent = t.title;
+
+      left.appendChild(dot);
+      left.appendChild(title);
+
+      const right = document.createElement("span");
+      right.className = "pill";
+      const tTasks = t.tasks.length;
+      const tDone = t.tasks.filter(x => !!state.done[x.id]).length;
+      right.textContent = `${tDone}/${tTasks}`;
+
+      sum.appendChild(left);
+      sum.appendChild(right);
+
+      const content = document.createElement("div");
+      content.className = "content";
+      content.innerHTML = `
+        <div class="small">Puntos clave</div>
+        <ul>${(t.bullets||[]).map(b => `<li>${escapeHtml(b)}</li>`).join("")}</ul>
+      `;
+
+      det.appendChild(sum);
+      det.appendChild(content);
+      elRegions.appendChild(det);
+    });
+
+    // Tasks
+    const tasks = allTasks();
+    elTasks.innerHTML = "";
+    tasks.forEach(t => {
+      const row = document.createElement("label");
+      row.className = "task";
+
+      const cb = document.createElement("input");
+      cb.type = "checkbox";
+      cb.checked = !!state.done[t.id];
+      cb.addEventListener("change", () => {
+        state.done[t.id] = cb.checked;
+        persist();
+        renderProgress();
+        // update region pills quickly:
+        const regionPill = document.querySelector(`details[data-key="${t.topicKey}"] summary .pill`);
+        if(regionPill){
+          const topic = DATA.topics.find(x => x.key === t.topicKey);
+          const tTasks = topic.tasks.length;
+          const tDone = topic.tasks.filter(x => !!state.done[x.id]).length;
+          regionPill.textContent = `${tDone}/${tTasks}`;
+        }
+      });
+
+      const text = document.createElement("div");
+      text.innerHTML = `
+        <div class="t"><strong>${escapeHtml(t.text)}</strong></div>
+        <div class="m">${escapeHtml(t.topicTitle)}${t.note ? " · " + escapeHtml(t.note) : ""}</div>
+      `;
+
+      row.appendChild(cb);
+      row.appendChild(text);
+      elTasks.appendChild(row);
+    });
+
+    renderProgress();
+  }
+
+  function renderProgress(){
+    const {total, doneCount, pct} = computeProgress();
+    elBar.style.width = pct + "%";
+    elProgressLabel.textContent = pct + "%";
+    elCountPill.textContent = `${doneCount}/${total}`;
+    elKpiDone.textContent = pct + "%";
+
+    if(pct === 100){
+      elStatusPill.textContent = "Checklist completado";
+      elStatusPill.style.color = "var(--ok)";
+      elKpiFocus.textContent = "Repaso final";
+      elStudyTip.textContent = "Haz un repaso rápido: regiones + un dibujo general de vasos/nervios.";
+    }else{
+      elStatusPill.textContent = "Listo para repasar";
+      elStatusPill.style.color = "var(--muted)";
+      if(elKpiFocus.textContent === "Repaso final") elKpiFocus.textContent = "—";
+    }
+  }
+
+  function escapeHtml(s){
+    return String(s).replaceAll("&","&amp;").replaceAll("<","&lt;").replaceAll(">","&gt;").replaceAll('"',"&quot;");
+  }
+
+  render();
+</script>
+</body>
+</html>
